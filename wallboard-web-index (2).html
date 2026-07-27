@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Orion — Painel &amp; Configurações</title>
+<style>
+  :root {
+    --purple-900: #3a185c;
+    --purple-700: #5b2a82;
+    --purple-500: #7c4aa0;
+    --cream: #f6f4ef;
+    --ink: #241b33;
+    --ink-soft: #6b6178;
+    --teal: #1f6f66;
+    --orange: #f5a623;
+    --green-ok: #2f6f4e;
+    --amber: #b8790e;
+    --red-crit: #c0392b;
+    --line: #e7e2dc;
+    --shadow: 0 1px 2px rgba(58,24,92,0.06), 0 8px 24px rgba(58,24,92,0.08);
+    --font-display: "Segoe UI Semibold", "Inter", "Helvetica Neue", Arial, sans-serif;
+    --font-body: "Segoe UI", "Inter", "Helvetica Neue", Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: linear-gradient(180deg, #efe9f4 0%, var(--cream) 260px); color: var(--ink); font-family: var(--font-body); }
+  .page { max-width: 1000px; margin: 0 auto; padding: 28px 20px 60px; }
+
+  .header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 18px 22px; border-radius: 18px; background: linear-gradient(135deg, var(--purple-700), var(--purple-900)); color: white; margin-bottom: 20px; box-shadow: var(--shadow); }
+  .header__brand { display: flex; align-items: center; gap: 12px; }
+  .header__mark { width: 24px; height: 24px; border-radius: 6px; position: relative; flex-shrink: 0; }
+  .header__mark::before, .header__mark::after { content: ""; position: absolute; width: 10px; height: 10px; border-radius: 3px; background: var(--orange); }
+  .header__mark::before { top: 0; left: 0; }
+  .header__mark::after { bottom: 0; right: 0; }
+  .header h1 { margin: 0; font-family: var(--font-display); font-size: 19px; }
+  .header__subtitle { margin: 2px 0 0; font-size: 12px; color: rgba(255,255,255,0.75); }
+  .header__badge { font-size: 11px; background: rgba(255,255,255,0.16); padding: 5px 10px; border-radius: 999px; white-space: nowrap; }
+
+  .banner { display: flex; gap: 10px; align-items: flex-start; background: #f1ebf7; border: 1px solid #ddc9ec; color: var(--purple-900); border-radius: 12px; padding: 12px 14px; margin-bottom: 18px; font-size: 12.5px; line-height: 1.5; }
+
+  .tabs { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+  .tab-btn { border: 1px solid var(--line); background: white; color: var(--ink-soft); padding: 8px 16px; border-radius: 10px; font-size: 13px; font-weight: 600; cursor: pointer; }
+  .tab-btn.is-active { background: var(--purple-700); color: white; border-color: var(--purple-700); }
+
+  .panel { display: none; }
+  .panel.is-active { display: block; }
+
+  .grid-top { display: grid; grid-template-columns: 1.1fr 1fr; gap: 14px; margin-bottom: 14px; }
+  @media (max-width: 760px) { .grid-top { grid-template-columns: 1fr; } }
+
+  .waiting-card { border-radius: 18px; padding: 24px 28px; background: var(--green-ok); color: white; box-shadow: var(--shadow); transition: background-color .4s ease; }
+  .waiting-card[data-level="warning"] { background: var(--amber); }
+  .waiting-card[data-level="critical"] { background: var(--red-crit); }
+  .waiting-card[data-level="offline"] { background: #7c7488; }
+  .waiting-card__label { margin: 0; font-size: 12px; text-transform: uppercase; letter-spacing: .6px; opacity: .85; }
+  .waiting-card__value { margin: 6px 0 0; font-family: var(--font-display); font-size: 58px; font-weight: 700; line-height: 1; }
+  .waiting-card__status { margin: 10px 0 0; font-size: 13px; opacity: .92; }
+
+  .target-card { background: white; border: 1px solid var(--line); border-radius: 16px; padding: 18px 22px; box-shadow: var(--shadow); }
+  .target-card__head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 10px; flex-wrap: wrap; gap: 4px; }
+  .target-card__label { margin: 0; font-size: 12px; font-weight: 700; text-transform: uppercase; color: var(--teal); }
+  .target-card__label small { display: block; font-size: 10.5px; font-weight: 500; text-transform: none; color: var(--ink-soft); margin-top: 2px; }
+  .target-card__count { margin: 0; font-family: var(--font-display); font-size: 20px; color: var(--purple-700); font-weight: 700; }
+  .progress-track { height: 11px; background: #eee7e0; border-radius: 999px; overflow: hidden; }
+  .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--purple-500), var(--purple-700)); border-radius: 999px; transition: width .5s ease, background-color .5s ease; }
+  .progress-fill.is-complete { background: linear-gradient(90deg, var(--amber), #d99a1f); }
+  .target-card__hint { margin: 10px 0 0; font-size: 12.5px; color: var(--ink-soft); }
+
+  .stat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 14px; }
+  @media (max-width: 760px) { .stat-grid { grid-template-columns: repeat(2, 1fr); } }
+  .stat { background: white; border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; box-shadow: var(--shadow); }
+  .stat__label { margin: 0 0 4px; font-size: 11px; color: var(--teal); font-weight: 700; text-transform: uppercase; }
+  .stat__value { margin: 0; font-family: var(--font-display); font-size: 21px; font-weight: 700; color: var(--purple-700); }
+  .stat__value-secondary { font-size: 13px; color: var(--ink-soft); font-weight: 600; margin-left: 3px; }
+
+  .error-banner { padding: 10px 14px; background: #fbeaea; color: var(--red-crit); border-radius: 10px; font-size: 12.5px; margin-bottom: 14px; }
+  .footnote { font-size: 11.5px; color: var(--ink-soft); text-align: right; }
+
+  .agent-section { background: white; border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; box-shadow: var(--shadow); margin-top: 14px; }
+  .agent-section__head { margin-bottom: 10px; }
+  .agent-section__head h2 { margin: 0; font-size: 14px; font-family: var(--font-display); color: var(--purple-900); }
+  .agent-section__hint { margin: 2px 0 0; font-size: 11.5px; color: var(--ink-soft); }
+  .table-wrap { overflow-x: auto; }
+  .agent-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  .agent-table th { text-align: left; padding: 7px 10px; font-size: 11px; text-transform: uppercase; color: var(--teal); border-bottom: 1px solid var(--line); }
+  .agent-table td { padding: 8px 10px; border-bottom: 1px solid var(--line); }
+  .agent-table tr:last-child td { border-bottom: none; }
+  .agent-table__empty { text-align: center; color: var(--ink-soft); padding: 16px !important; }
+  .agent-table td.tempo-warning { color: var(--amber); font-weight: 700; }
+  .agent-table td.tempo-critical { color: var(--red-crit); font-weight: 700; }
+  .agent-table a { color: var(--purple-700); text-decoration: none; font-weight: 600; }
+  .agent-table a:hover { text-decoration: underline; }
+
+  .card { background: white; border: 1px solid var(--line); border-radius: 16px; padding: 20px 22px; margin-bottom: 14px; box-shadow: var(--shadow); }
+  .card__title { display: flex; align-items: center; gap: 9px; margin-bottom: 14px; }
+  .card__icon { font-size: 16px; }
+  .card__title h2 { margin: 0; font-size: 14.5px; font-family: var(--font-display); color: var(--purple-900); }
+  .card__note { font-size: 12px; color: var(--purple-900); background: #f1ebf7; border: 1px solid #ddc9ec; border-radius: 10px; padding: 9px 12px; margin: 0 0 14px; line-height: 1.5; }
+
+  .field { margin-bottom: 18px; }
+  .field:last-child { margin-bottom: 0; }
+  .field label { display: block; font-weight: 600; font-size: 13px; color: var(--purple-900); margin-bottom: 4px; }
+  .field__hint { margin: 0 0 8px; font-size: 11.5px; color: var(--ink-soft); line-height: 1.45; }
+  .field-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 18px; }
+  @media (max-width: 480px) { .field-grid { grid-template-columns: 1fr; } }
+  .field-grid .field { margin-bottom: 0; }
+
+  .pill-static { display: inline-block; padding: 5px 14px; border-radius: 999px; background: var(--purple-700); color: white; font-size: 12.5px; font-weight: 700; margin-bottom: 6px; }
+
+  input[type="number"], input[type="text"] { width: 100%; padding: 9px 12px; border: 1px solid var(--line); border-radius: 9px; font-size: 14px; font-family: var(--font-body); color: var(--ink); background: var(--cream); }
+  input:focus { outline: 2px solid var(--purple-500); outline-offset: 1px; }
+
+  .queue-list { max-height: 190px; overflow-y: auto; border: 1px solid var(--line); border-radius: 10px; padding: 6px 4px; background: var(--cream); }
+  .queue-item { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 7px; font-size: 12.5px; }
+  .queue-item:hover { background: rgba(91,42,130,0.06); }
+  .queue-item input { accent-color: var(--purple-700); width: 15px; height: 15px; flex-shrink: 0; }
+  .queue-item label { margin: 0; font-weight: 400; }
+
+  .field__row { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .link-btn { background: none; border: none; color: var(--purple-700); font-weight: 600; font-size: 11.5px; cursor: pointer; padding: 0; }
+  .link-btn:hover { text-decoration: underline; }
+  .dot-sep { margin: 0 5px; color: var(--ink-soft); }
+
+  .field--switch { display: flex; align-items: center; justify-content: space-between; }
+  .switch { position: relative; display: inline-block; }
+  .switch input { position: absolute; opacity: 0; width: 0; height: 0; }
+  .switch__track { display: inline-block; width: 40px; height: 22px; background: #d8d2cd; border-radius: 999px; position: relative; cursor: pointer; transition: background .2s ease; }
+  .switch__thumb { position: absolute; top: 2px; left: 2px; width: 18px; height: 18px; background: white; border-radius: 50%; transition: transform .2s ease; box-shadow: 0 1px 2px rgba(0,0,0,.25); }
+  .switch input:checked + .switch__track { background: var(--green-ok); }
+  .switch input:checked + .switch__track .switch__thumb { transform: translateX(18px); }
+
+  .actions { display: flex; gap: 10px; margin-top: 4px; }
+  .btn { border: none; border-radius: 10px; padding: 10px 16px; font-size: 13.5px; font-weight: 600; cursor: pointer; font-family: var(--font-body); }
+  .btn--primary { background: var(--purple-700); color: white; box-shadow: var(--shadow); }
+  .btn--primary:hover { background: var(--purple-900); }
+  .btn--ghost { background: transparent; color: var(--ink-soft); border: 1px solid var(--line); }
+  .btn--ghost:hover { background: var(--cream); }
+  .saved-msg { margin: 14px 0 0; font-size: 13px; color: var(--green-ok); font-weight: 600; }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header class="header">
+    <div class="header__brand">
+      <span class="header__mark"></span>
+      <div>
+        <h1>Orion</h1>
+        <p class="header__subtitle">Fila, Volume do Dia &amp; Analistas — vertical Food</p>
+      </div>
+    </div>
+    <span class="header__badge" id="connStatus">verificando conexão…</span>
+  </header>
+
+  <div class="banner">
+    <span>ℹ️</span>
+    <div>
+      <strong>Como funciona:</strong> esta página busca os dados através de duas funções no Supabase
+      (que fazem a chamada por trás, sem o bloqueio de CORS que uma página comum teria). Se algo não
+      carregar, veja a mensagem de erro na tela — geralmente indica que uma das duas fontes mudou de
+      estrutura no lado de origem (Wallboard ou Painel RC).
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn is-active" data-tab="painel">Painel do dia</button>
+    <button class="tab-btn" data-tab="config">Configurações</button>
+  </div>
+
+  <!-- ===================== PAINEL ===================== -->
+  <section id="panel-painel" class="panel is-active">
+    <div class="grid-top">
+      <div id="waitingCard" class="waiting-card" data-level="offline">
+        <p class="waiting-card__label">Clientes Aguardando</p>
+        <p id="waitingValue" class="waiting-card__value">–</p>
+        <p id="waitingStatus" class="waiting-card__status">Carregando…</p>
+      </div>
+
+      <div class="target-card">
+        <div class="target-card__head">
+          <p class="target-card__label">Volume do dia<small>Indicador de referência, não é meta a bater</small></p>
+          <p class="target-card__count"><span id="endedTodayBig">–</span> / <span id="dailyTargetBig">–</span></p>
+        </div>
+        <div class="progress-track"><div id="progressFill" class="progress-fill"></div></div>
+        <p id="targetStatus" class="target-card__hint">–</p>
+      </div>
+    </div>
+
+    <div class="stat-grid">
+      <div class="stat"><p class="stat__label">Em Atendimento</p><p class="stat__value"><span id="activeCount">–</span><span class="stat__value-secondary">/ <span id="activeCapacity">–</span></span></p></div>
+      <div class="stat"><p class="stat__label">Concluídos Hoje x Ontem</p><p class="stat__value"><span id="endedToday">–</span><span class="stat__value-secondary">/ <span id="endedYesterday">–</span></span></p></div>
+      <div class="stat"><p class="stat__label">Nível de Serviço</p><p class="stat__value"><span id="serviceLevel">–</span><span class="stat__value-secondary">%</span></p></div>
+      <div class="stat"><p class="stat__label">Perdas</p><p class="stat__value"><span id="lossesCount">–</span><span class="stat__value-secondary">(<span id="lossesPct">–</span>%)</span></p></div>
+      <div class="stat"><p class="stat__label">TME</p><p class="stat__value" id="tmeValue">–</p></div>
+      <div class="stat"><p class="stat__label">TMA</p><p class="stat__value" id="tmaValue">–</p></div>
+    </div>
+
+    <p id="errorBanner" class="error-banner" style="display:none"></p>
+
+    <section class="agent-section">
+      <div class="agent-section__head">
+        <h2>Analistas em atendimento acima do tempo limite</h2>
+        <p class="agent-section__hint">Fonte: Painel RC — vertical Food.</p>
+      </div>
+      <div class="table-wrap">
+        <table class="agent-table">
+          <thead><tr><th>Analista</th><th>Cliente</th><th>Fila</th><th>Tempo</th></tr></thead>
+          <tbody id="agentTableBody"><tr><td colspan="4" class="agent-table__empty">Carregando…</td></tr></tbody>
+        </table>
+      </div>
+      <p id="agentError" class="error-banner" style="display:none"></p>
+    </section>
+
+    <p class="footnote" id="updatedAt">–</p>
+  </section>
+
+  <!-- ===================== CONFIG ===================== -->
+  <section id="panel-config" class="panel">
+    <form id="settingsForm">
+
+      <div class="card">
+        <div class="card__title"><span class="card__icon">🗂️</span><h2>Vertical e filas monitoradas</h2></div>
+        <div class="field">
+          <label>Vertical</label>
+          <div class="pill-static">Food</div>
+          <p class="field__hint">Fixo por enquanto.</p>
+        </div>
+        <div class="field">
+          <div class="field__row">
+            <label>Filas monitoradas dentro de Food</label>
+            <div>
+              <button type="button" id="selectAllQueues" class="link-btn">Selecionar todas</button>
+              <span class="dot-sep">·</span>
+              <button type="button" id="selectNoneQueues" class="link-btn">Limpar seleção</button>
+            </div>
+          </div>
+          <p class="field__hint">Vazio = monitora todas as filas de Food (padrão). Vale para a fila de espera e para o filtro de analistas.</p>
+          <div id="queueList" class="queue-list"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card__title"><span class="card__icon">⏱️</span><h2>Alertas de fila de espera</h2></div>
+        <div class="field-grid">
+          <div class="field"><label>1º alerta após (segundos)</label><input type="number" id="queueFirstAlertSeconds" min="0" step="1" required /></div>
+          <div class="field"><label>Repetir a cada (minutos)</label><input type="number" id="queueReminderMinutes" min="1" step="1" required /></div>
+          <div class="field"><label>Limite para ficar vermelho (crítico)</label><input type="number" id="redThreshold" min="1" step="1" required /></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card__title"><span class="card__icon">📊</span><h2>Indicador de volume do dia</h2></div>
+        <p class="card__note">Não é uma meta a bater — quanto menos contato, melhor. É só um patamar de referência pra perceber se o dia está mais corrido que o esperado.</p>
+        <div class="field-grid">
+          <div class="field"><label>Patamar de referência (atendimentos/dia)</label><input type="number" id="dailyTarget" min="1" step="1" required /></div>
+          <div class="field"><label>Repetir aviso a cada (minutos)</label><input type="number" id="dailyTargetReminderMinutes" min="1" step="1" required /></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card__title"><span class="card__icon">👤</span><h2>Alerta de tempo de atendimento por analista</h2></div>
+        <p class="field__hint">Fonte: Painel RC, já filtrado para a vertical Food.</p>
+        <div class="field-grid">
+          <div class="field"><label>1º alerta após (minutos)</label><input type="number" id="agentTmaFirstAlertMinutes" min="1" step="1" required /></div>
+          <div class="field"><label>2º alerta após (minutos)</label><input type="number" id="agentTmaSecondAlertMinutes" min="1" step="1" required /></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card__title"><span class="card__icon">🔊</span><h2>Som</h2></div>
+        <div class="field field--switch">
+          <label>Efeitos sonoros</label>
+          <label class="switch"><input type="checkbox" id="soundEnabled" /><span class="switch__track"><span class="switch__thumb"></span></span></label>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button type="submit" class="btn btn--primary">Salvar configurações</button>
+        <button type="button" id="resetBtn" class="btn btn--ghost">Restaurar padrão</button>
+      </div>
+      <p id="savedMsg" class="saved-msg" style="display:none">Configurações salvas neste navegador.</p>
+    </form>
+  </section>
+
+</div>
+
+<script>
+// ===================== Supabase (proxies, sem CORS) =====================
+const SUPABASE_FUNCTIONS_BASE = "https://aktblbrbzzfislqszbqy.supabase.co/functions/v1";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_2FQkCHQzmLbIjdu67FSjnw_SU3dV06m";
+
+const DEFAULT_QUEUE_SKILLS = [
+  "Food - ADMFIN -- Demais opçõe","Food - ADMFIN -- Desbloqueio","FOOD- TASTE_ONE-BERCARIO","FOOD-ADMFIN",
+  "FOOD-ALO_PARCEIRO-DEGUST","FOOD-ALO_PARCEIRO-MENEW","FOOD-ALO_PARCEIRO-NEEMO","FOOD-ALO_PARCEIRO-STONE",
+  "FOOD-ALO_PARCEIRO-TASTE_ONE","FOOD-DEGUST-BERCARIO","FOOD-DEGUST-BOBS","FOOD-DEGUST-MILKMOO",
+  "FOOD-DEGUST-N1_SUPORTE","FOOD-DEGUST-N2_SUPORTE","FOOD-MENEW-BERCARIO","FOOD-MENEW-N1_SUPORTE",
+  "FOOD-MENEW-N2_SUPORTE","FOOD-NEEMO-BERCARIO","FOOD-NEEMO-N1_SUPORTE","FOOD-NEEMO-N2_SUPORTE",
+  "FOOD-TASTE_ONE-N1_SUPORTE","FOOD-TASTE_ONE-N2_SUPORTE","FOOD-DEGUST-PDV Integrações",
+  "FOOD-DEGUST-PDV Operacional (Geral)","FOOD-DEGUST-Periféricos",
+];
+
+const DEFAULT_SETTINGS = {
+  selectedQueues: null,
+  queueFirstAlertSeconds: 20,
+  queueReminderMinutes: 5,
+  redThreshold: 3,
+  dailyTarget: 350,
+  dailyTargetReminderMinutes: 60,
+  agentTmaFirstAlertMinutes: 60,
+  agentTmaSecondAlertMinutes: 120,
+  soundEnabled: true,
+};
+
+const LS_KEY = "orionWebSettings";
+
+function loadSettings() {
+  try {
+    const raw = localStorage.getItem(LS_KEY);
+    return raw ? { ...DEFAULT_SETTINGS, ...JSON.parse(raw) } : { ...DEFAULT_SETTINGS };
+  } catch { return { ...DEFAULT_SETTINGS }; }
+}
+function saveSettingsToStorage(s) { try { localStorage.setItem(LS_KEY, JSON.stringify(s)); } catch {} }
+
+function classifyQueue(waiting, settings) {
+  if (!waiting || waiting <= 0) return "ok";
+  if (waiting <= settings.redThreshold) return "warning";
+  return "critical";
+}
+function classifyAgentTma(seconds, settings) {
+  if (seconds == null) return "ok";
+  const t1 = settings.agentTmaFirstAlertMinutes * 60;
+  const t2 = settings.agentTmaSecondAlertMinutes * 60;
+  if (seconds >= t2) return "critical";
+  if (seconds >= t1) return "warning";
+  return "ok";
+}
+function getActiveSkills(settings) {
+  return Array.isArray(settings.selectedQueues) && settings.selectedQueues.length > 0
+    ? settings.selectedQueues : DEFAULT_QUEUE_SKILLS;
+}
+
+// ===================== Tabs =====================
+document.querySelectorAll(".tab-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("is-active"));
+    document.querySelectorAll(".panel").forEach((p) => p.classList.remove("is-active"));
+    btn.classList.add("is-active");
+    document.getElementById(`panel-${btn.dataset.tab}`).classList.add("is-active");
+  });
+});
+
+// ===================== Config form =====================
+const form = document.getElementById("settingsForm");
+const f = {
+  queueFirstAlertSeconds: document.getElementById("queueFirstAlertSeconds"),
+  queueReminderMinutes: document.getElementById("queueReminderMinutes"),
+  redThreshold: document.getElementById("redThreshold"),
+  dailyTarget: document.getElementById("dailyTarget"),
+  dailyTargetReminderMinutes: document.getElementById("dailyTargetReminderMinutes"),
+  agentTmaFirstAlertMinutes: document.getElementById("agentTmaFirstAlertMinutes"),
+  agentTmaSecondAlertMinutes: document.getElementById("agentTmaSecondAlertMinutes"),
+  soundEnabled: document.getElementById("soundEnabled"),
+};
+const queueListEl = document.getElementById("queueList");
+const savedMsg = document.getElementById("savedMsg");
+
+function buildQueueChecklist(selected) {
+  queueListEl.innerHTML = "";
+  const set = new Set(selected || []);
+  DEFAULT_QUEUE_SKILLS.forEach((skill, i) => {
+    const row = document.createElement("div");
+    row.className = "queue-item";
+    row.innerHTML = `<input type="checkbox" id="q_${i}" value="${skill}" ${set.has(skill) ? "checked" : ""}/><label for="q_${i}"></label>`;
+    row.querySelector("label").textContent = skill;
+    queueListEl.appendChild(row);
+  });
+}
+function getSelectedFromForm() {
+  const checked = Array.from(queueListEl.querySelectorAll("input:checked")).map((c) => c.value);
+  return checked.length > 0 ? checked : null;
+}
+
+let currentSettings = loadSettings();
+
+function fillForm(s) {
+  f.queueFirstAlertSeconds.value = s.queueFirstAlertSeconds;
+  f.queueReminderMinutes.value = s.queueReminderMinutes;
+  f.redThreshold.value = s.redThreshold;
+  f.dailyTarget.value = s.dailyTarget;
+  f.dailyTargetReminderMinutes.value = s.dailyTargetReminderMinutes;
+  f.agentTmaFirstAlertMinutes.value = s.agentTmaFirstAlertMinutes;
+  f.agentTmaSecondAlertMinutes.value = s.agentTmaSecondAlertMinutes;
+  f.soundEnabled.checked = s.soundEnabled;
+  buildQueueChecklist(s.selectedQueues);
+}
+fillForm(currentSettings);
+
+form.addEventListener("submit", (e) => {
+  e.preventDefault();
+  currentSettings = {
+    selectedQueues: getSelectedFromForm(),
+    queueFirstAlertSeconds: Math.max(0, parseInt(f.queueFirstAlertSeconds.value, 10) || 0),
+    queueReminderMinutes: Math.max(1, parseInt(f.queueReminderMinutes.value, 10) || DEFAULT_SETTINGS.queueReminderMinutes),
+    redThreshold: Math.max(1, parseInt(f.redThreshold.value, 10) || DEFAULT_SETTINGS.redThreshold),
+    dailyTarget: Math.max(1, parseInt(f.dailyTarget.value, 10) || DEFAULT_SETTINGS.dailyTarget),
+    dailyTargetReminderMinutes: Math.max(1, parseInt(f.dailyTargetReminderMinutes.value, 10) || DEFAULT_SETTINGS.dailyTargetReminderMinutes),
+    agentTmaFirstAlertMinutes: Math.max(1, parseInt(f.agentTmaFirstAlertMinutes.value, 10) || DEFAULT_SETTINGS.agentTmaFirstAlertMinutes),
+    agentTmaSecondAlertMinutes: Math.max(1, parseInt(f.agentTmaSecondAlertMinutes.value, 10) || DEFAULT_SETTINGS.agentTmaSecondAlertMinutes),
+    soundEnabled: f.soundEnabled.checked,
+  };
+  saveSettingsToStorage(currentSettings);
+  savedMsg.style.display = "block";
+  setTimeout(() => (savedMsg.style.display = "none"), 2500);
+});
+
+document.getElementById("resetBtn").addEventListener("click", () => {
+  currentSettings = { ...DEFAULT_SETTINGS };
+  saveSettingsToStorage(currentSettings);
+  fillForm(currentSettings);
+});
+document.getElementById("selectAllQueues").addEventListener("click", () => {
+  queueListEl.querySelectorAll("input").forEach((c) => (c.checked = true));
+});
+document.getElementById("selectNoneQueues").addEventListener("click", () => {
+  queueListEl.querySelectorAll("input").forEach((c) => (c.checked = false));
+});
+
+// ===================== Chamadas aos proxies Supabase =====================
+async function callSupabaseFunction(name, options = {}) {
+  const res = await fetch(`${SUPABASE_FUNCTIONS_BASE}/${name}`, {
+    ...options,
+    headers: {
+      "Content-Type": "application/json",
+      "apikey": SUPABASE_PUBLISHABLE_KEY,
+      "Authorization": `Bearer ${SUPABASE_PUBLISHABLE_KEY}`,
+      ...(options.headers || {}),
+    },
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok || data.error) throw new Error(data.error || `HTTP ${res.status}`);
+  return data;
+}
+
+function formatSeconds(s) {
+  if (s == null || Number.isNaN(s)) return "–";
+  const v = Math.round(s);
+  return `${String(Math.floor(v / 60)).padStart(2, "0")}:${String(v % 60).padStart(2, "0")}`;
+}
+
+function tempoCellClass(level) {
+  if (level === "critical") return "tempo-critical";
+  if (level === "warning") return "tempo-warning";
+  return "";
+}
+
+async function refreshPanel() {
+  const settings = loadSettings();
+  const skills = getActiveSkills(settings);
+  const errorBanner = document.getElementById("errorBanner");
+  const connStatus = document.getElementById("connStatus");
+
+  try {
+    const board = await callSupabaseFunction("wallboard-proxy", {
+      method: "POST",
+      body: JSON.stringify({ queueskills: skills }),
+    });
+
+    connStatus.textContent = "conectado";
+    errorBanner.style.display = "none";
+
+    const waitingCount = board.waitingCount ?? 0;
+    const level = classifyQueue(waitingCount, settings);
+    const waitingCard = document.getElementById("waitingCard");
+    waitingCard.dataset.level = level;
+    document.getElementById("waitingValue").textContent = waitingCount;
+    document.getElementById("waitingStatus").textContent = {
+      ok: "Fila zerada — atendimento no ritmo normal.",
+      warning: "Atenção: clientes entrando na fila.",
+      critical: "Fila crítica — acima do limite configurado.",
+    }[level];
+
+    document.getElementById("activeCount").textContent = board.activeCount ?? "–";
+    document.getElementById("activeCapacity").textContent = board.activeCapacity ?? "–";
+    document.getElementById("endedToday").textContent = board.endedToday ?? "–";
+    document.getElementById("endedYesterday").textContent = board.endedYesterday ?? "–";
+    document.getElementById("serviceLevel").textContent = board.serviceLevel ?? "–";
+    document.getElementById("lossesCount").textContent = board.lossesCount ?? "–";
+    document.getElementById("lossesPct").textContent = board.lossesPercentage ?? "–";
+    document.getElementById("tmeValue").textContent = formatSeconds(board.tme);
+    document.getElementById("tmaValue").textContent = formatSeconds(board.tma);
+
+    const ended = board.endedToday ?? 0;
+    const target = settings.dailyTarget;
+    document.getElementById("endedTodayBig").textContent = ended;
+    document.getElementById("dailyTargetBig").textContent = target;
+    const pct = target > 0 ? Math.min(100, Math.round((ended / target) * 100)) : 0;
+    const fill = document.getElementById("progressFill");
+    fill.style.width = `${pct}%`;
+    fill.classList.toggle("is-complete", ended >= target);
+    document.getElementById("targetStatus").textContent =
+      ended >= target
+        ? `Volume acima da referência: ${ended} de ${target} atendimentos hoje. Vale avaliar o balanceamento da equipe.`
+        : `${ended} de ${target} atendimentos hoje (${pct}% da referência).`;
+
+    document.getElementById("updatedAt").textContent = `Atualizado às ${new Date().toLocaleTimeString("pt-BR")}`;
+  } catch (err) {
+    connStatus.textContent = "sem conexão com o Wallboard";
+    document.getElementById("waitingCard").dataset.level = "offline";
+    document.getElementById("waitingStatus").textContent = "Não foi possível ler os dados ao vivo.";
+    errorBanner.style.display = "block";
+    errorBanner.textContent = `Falha ao buscar dados do Wallboard via proxy (${err.message}).`;
+  }
+
+  const agentTableBody = document.getElementById("agentTableBody");
+  const agentError = document.getElementById("agentError");
+  try {
+    const panel = await callSupabaseFunction("painel-proxy", { method: "GET" });
+    agentError.style.display = "none";
+
+    const selectedSet = Array.isArray(settings.selectedQueues) && settings.selectedQueues.length > 0
+      ? new Set(settings.selectedQueues.map((s) => s.toLowerCase())) : null;
+
+    const rows = (panel.andamento?.rows || [])
+      .filter((r) => !selectedSet || selectedSet.has((r.__filaBase || r.Fila || "").toLowerCase()))
+      .map((r) => ({ ...r, __level: classifyAgentTma(r.__tempoSegundos, settings) }))
+      .filter((r) => r.__level !== "ok")
+      .sort((a, b) => (b.__tempoSegundos || 0) - (a.__tempoSegundos || 0));
+
+    agentTableBody.innerHTML = "";
+    if (rows.length === 0) {
+      agentTableBody.innerHTML = '<tr><td colspan="4" class="agent-table__empty">Nenhum analista acima do tempo limite. 🎉</td></tr>';
+    } else {
+      rows.forEach((r) => {
+        const tr = document.createElement("tr");
+        const href = r.Cliente__href || r.Analista__href;
+        const analistaTd = document.createElement("td");
+        if (href) {
+          const a = document.createElement("a");
+          a.href = href; a.target = "_blank"; a.textContent = r.Analista || "–";
+          analistaTd.appendChild(a);
+        } else {
+          analistaTd.textContent = r.Analista || "–";
+        }
+        const clienteTd = document.createElement("td"); clienteTd.textContent = r.Cliente || "–";
+        const filaTd = document.createElement("td"); filaTd.textContent = r.Fila || "–";
+        const tempoTd = document.createElement("td"); tempoTd.textContent = r.Tempo || "–"; tempoTd.className = tempoCellClass(r.__level);
+        tr.append(analistaTd, clienteTd, filaTd, tempoTd);
+        agentTableBody.appendChild(tr);
+      });
+    }
+  } catch (err) {
+    agentError.style.display = "block";
+    agentError.textContent = `Falha ao buscar dados do Painel RC via proxy (${err.message}).`;
+    agentTableBody.innerHTML = '<tr><td colspan="4" class="agent-table__empty">Sem dados.</td></tr>';
+  }
+}
+
+refreshPanel();
+setInterval(refreshPanel, 20000);
+</script>
+</body>
+</html>
