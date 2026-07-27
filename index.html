@@ -29,11 +29,11 @@
     --line: #e6e7f3;
 
     --green-ok: #1e9e6a;
-    --green-ok-soft: #e7f7f0;
+    --green-ok-soft: #e2f6ec;
     --amber: #d98c1b;
-    --amber-soft: #fdf2e0;
+    --amber-soft: #fdf0d9;
     --red-crit: #d13b3b;
-    --red-crit-soft: #fceaea;
+    --red-crit-soft: #fbe3e3;
     --grey-off: #8a8fa3;
 
     --shadow-sm: 0 1px 2px rgba(19, 24, 50, 0.05), 0 1px 1px rgba(19, 24, 50, 0.04);
@@ -57,32 +57,42 @@
     color: var(--ink);
     font-family: var(--font-body);
     -webkit-font-smoothing: antialiased;
+    overflow: hidden;
   }
-  .page { max-width: 1180px; margin: 0 auto; padding: 22px 22px 60px; }
+  .page {
+    width: 100%; height: 100vh; margin: 0 auto;
+    display: flex; flex-direction: column;
+    padding: clamp(12px, 1.4vw, 22px) clamp(16px, 2.2vw, 36px) clamp(14px, 1.6vw, 24px);
+    gap: clamp(10px, 1.1vw, 15px);
+  }
 
   /* ===================== Header ===================== */
   .header {
-    display: flex; align-items: center; justify-content: space-between; gap: 16px;
-    padding: 16px 22px; border-radius: var(--radius-lg);
+    display: flex; align-items: center; gap: 16px; flex: 0 0 auto;
+    padding: clamp(11px, 1.1vw, 16px) clamp(16px, 1.8vw, 26px);
+    border-radius: 16px;
     background: linear-gradient(120deg, var(--navy-950) 0%, var(--violet-900) 62%, var(--indigo-700) 130%);
-    color: white; margin-bottom: 14px; box-shadow: var(--shadow-lg);
+    color: white; box-shadow: var(--shadow-lg);
     position: relative; overflow: hidden;
   }
   .header::after {
     content: ""; position: absolute; inset: 0; pointer-events: none;
     background: radial-gradient(420px 160px at 88% -20%, rgba(91,61,240,0.45), transparent 70%);
   }
-  .header__brand { display: flex; align-items: center; gap: 13px; position: relative; z-index: 1; }
+  .header__brand { display: flex; align-items: center; gap: 12px; position: relative; z-index: 1; flex: 0 0 auto; }
   .header__mark {
-    width: 40px; height: 40px; border-radius: 11px; flex-shrink: 0; position: relative;
+    width: clamp(34px, 2.6vw, 42px); height: clamp(34px, 2.6vw, 42px); border-radius: 11px; flex-shrink: 0; position: relative;
     background: linear-gradient(155deg, var(--indigo-600), var(--violet-900));
     box-shadow: inset 0 0 0 1px rgba(255,255,255,0.14), var(--shadow-sm);
   }
-  .header__mark svg { position: absolute; inset: 0; margin: auto; }
-  .header h1 { margin: 0; font-family: var(--font-display); font-size: 20px; font-weight: 800; letter-spacing: 0.2px; }
-  .header__subtitle { margin: 2px 0 0; font-size: 12.5px; color: rgba(255,255,255,0.68); font-weight: 500; }
+  .header__mark svg { position: absolute; inset: 0; margin: auto; width: 46%; height: 46%; }
+  .header h1 { margin: 0; font-family: var(--font-display); font-size: clamp(17px, 1.5vw, 22px); font-weight: 800; letter-spacing: 0.2px; }
+  .header__subtitle { margin: 1px 0 0; font-size: clamp(11px, 0.85vw, 13px); color: rgba(255,255,255,0.66); font-weight: 500; }
 
-  .header__right { display: flex; align-items: center; gap: 10px; position: relative; z-index: 1; flex-wrap: wrap; justify-content: flex-end; }
+  .header__right { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; flex: 1 1 auto; position: relative; z-index: 1; min-width: 0; }
+  .header__chips { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+  .header__updated { margin: 0; font-size: 10.5px; color: rgba(255,255,255,0.45); font-weight: 600; }
+
   .chip {
     font-size: 11.5px; font-weight: 600; background: rgba(255,255,255,0.1);
     border: 1px solid rgba(255,255,255,0.16); color: rgba(255,255,255,0.92);
@@ -97,32 +107,33 @@
   .status-pill[data-online="true"] .status-dot { background: #37e29a; box-shadow: 0 0 0 3px rgba(55,226,154,0.25); animation: pulse-dot 1.8s ease-in-out infinite; }
   @keyframes pulse-dot { 0%, 100% { box-shadow: 0 0 0 3px rgba(55,226,154,0.25); } 50% { box-shadow: 0 0 0 5px rgba(55,226,154,0.08); } }
 
-  /* ===================== Tabs ===================== */
-  .tabbar {
-    display: flex; align-items: center; justify-content: space-between; gap: 12px;
-    margin-bottom: 18px; flex-wrap: wrap;
+  .icon-btn {
+    width: clamp(36px, 2.6vw, 42px); height: clamp(36px, 2.6vw, 42px); border-radius: 12px; flex-shrink: 0;
+    border: 1px solid rgba(255,255,255,0.18); background: rgba(255,255,255,0.1); color: white;
+    display: flex; align-items: center; justify-content: center; cursor: pointer;
+    transition: background .15s ease, transform .1s ease; position: relative; z-index: 1;
   }
-  .tabs { display: flex; gap: 4px; background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 4px; box-shadow: var(--shadow-sm); }
-  .tab-btn {
-    border: none; background: transparent; color: var(--ink-soft); padding: 8px 18px;
-    border-radius: 999px; font-size: 13px; font-weight: 700; cursor: pointer; font-family: var(--font-body);
-    transition: background .18s ease, color .18s ease;
-  }
-  .tab-btn.is-active { background: linear-gradient(120deg, var(--indigo-600), var(--violet-800)); color: white; box-shadow: 0 3px 10px rgba(74,47,209,0.28); }
-  .tab-btn:not(.is-active):hover { background: var(--canvas-edge); color: var(--ink); }
-  .footnote { font-size: 11.5px; color: var(--ink-faint); font-weight: 500; }
+  .icon-btn:hover { background: rgba(255,255,255,0.2); }
+  .icon-btn:active { transform: scale(0.93); }
+  .icon-btn svg { width: 18px; height: 18px; }
 
-  .panel { display: none; }
-  .panel.is-active { display: block; }
+  /* ===================== Panels ===================== */
+  .panel { display: none; min-height: 0; }
+  .panel.is-active { display: flex; flex-direction: column; gap: clamp(10px, 1.1vw, 15px); flex: 1 1 auto; min-height: 0; }
+  #panel-config.is-active { overflow-y: auto; padding-right: 4px; }
+
+  .config-head { display: flex; align-items: center; justify-content: space-between; flex: 0 0 auto; padding: 2px 2px 0; }
+  .config-head h2 { margin: 0; font-size: 16px; font-family: var(--font-display); font-weight: 800; color: var(--ink); }
+  .config-head .link-btn { font-size: 12.5px; }
 
   /* ===================== Hero row ===================== */
-  .grid-top { display: grid; grid-template-columns: 300px 1fr; gap: 14px; margin-bottom: 14px; align-items: stretch; }
+  .grid-top { display: grid; grid-template-columns: clamp(250px, 19vw, 340px) 1fr; gap: clamp(10px, 1.1vw, 15px); flex: 1 1 auto; min-height: 0; }
   @media (max-width: 860px) { .grid-top { grid-template-columns: 1fr; } }
 
-  .hero-col { display: flex; flex-direction: column; gap: 14px; }
+  .hero-col { display: flex; flex-direction: column; gap: clamp(10px, 1.1vw, 15px); min-height: 0; }
 
   .waiting-card {
-    border-radius: var(--radius-lg); padding: 22px 24px; color: white; box-shadow: var(--shadow-lg);
+    border-radius: var(--radius-lg); padding: clamp(16px, 1.6vw, 24px) clamp(18px, 1.8vw, 26px); color: white; box-shadow: var(--shadow-lg);
     background: linear-gradient(150deg, var(--indigo-600) 0%, var(--violet-900) 100%);
     position: relative; overflow: hidden; flex: 0 0 auto;
   }
@@ -131,48 +142,56 @@
     background: radial-gradient(circle, rgba(255,255,255,0.14), transparent 70%);
     top: -70px; right: -60px;
   }
-  .waiting-card__top { display: flex; align-items: center; gap: 8px; position: relative; z-index: 1; }
-  .waiting-card__label { margin: 0; font-size: 11.5px; text-transform: uppercase; letter-spacing: .7px; opacity: .82; font-weight: 700; }
-  .waiting-card__value { margin: 10px 0 0; font-family: var(--font-display); font-size: 54px; font-weight: 800; line-height: 1; position: relative; z-index: 1; }
+  .waiting-card__label { margin: 0; font-size: 11.5px; text-transform: uppercase; letter-spacing: .7px; opacity: .82; font-weight: 700; position: relative; z-index: 1; }
+  .waiting-card__value { margin: 8px 0 0; font-family: var(--font-display); font-size: clamp(42px, 4.4vw, 72px); font-weight: 800; line-height: 1; position: relative; z-index: 1; }
 
   .mood-card {
-    border-radius: var(--radius-lg); padding: 26px 22px; color: white; box-shadow: var(--shadow-lg);
+    border-radius: var(--radius-lg); padding: clamp(16px, 1.6vw, 24px); color: white; box-shadow: var(--shadow-lg);
     background: linear-gradient(150deg, var(--indigo-600), var(--violet-900));
     display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
-    flex: 1 1 auto; min-height: 220px; transition: background .4s ease; gap: 4px;
+    flex: 1 1 auto; min-height: 0; transition: background .4s ease; gap: 4px;
   }
   .mood-card[data-level="warning"] { background: linear-gradient(150deg, #e0a53a, var(--amber)); }
   .mood-card[data-level="critical"] { background: linear-gradient(150deg, #e05f5f, var(--red-crit)); }
   .mood-card[data-level="offline"] { background: linear-gradient(150deg, #8a90a8, #565c74); }
-  .mood-card__icon { width: 46px; height: 46px; margin-bottom: 6px; opacity: 0.95; }
-  .mood-card__title { margin: 0; font-family: var(--font-display); font-size: 17px; font-weight: 800; }
-  .mood-card__message { margin: 4px 0 0; font-size: 13px; opacity: .88; max-width: 220px; line-height: 1.45; }
+  .mood-card__icon { width: clamp(38px, 3.6vw, 60px); height: clamp(38px, 3.6vw, 60px); margin-bottom: 4px; opacity: 0.95; }
+  .mood-card__title { margin: 0; font-family: var(--font-display); font-size: clamp(15px, 1.3vw, 20px); font-weight: 800; }
+  .mood-card__message { margin: 4px 0 0; font-size: clamp(11.5px, 0.95vw, 14px); opacity: .88; max-width: 240px; line-height: 1.45; }
 
   /* ===================== Stat grid (3x2) ===================== */
-  .stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(2, 1fr); gap: 12px; }
+  .stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(2, 1fr); gap: clamp(8px, 0.9vw, 13px); min-height: 0; }
   @media (max-width: 640px) { .stat-grid { grid-template-columns: repeat(2, 1fr); } }
 
   .stat {
     background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-md);
-    padding: 16px 18px; box-shadow: var(--shadow-sm); display: flex; flex-direction: column; justify-content: space-between;
+    padding: clamp(12px, 1.2vw, 18px); box-shadow: var(--shadow-sm); display: flex; flex-direction: column; justify-content: space-between;
+    min-height: 0;
   }
-  .stat__head { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+  .stat__head { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
   .stat__icon {
     width: 26px; height: 26px; border-radius: 8px; display: flex; align-items: center; justify-content: center;
     background: linear-gradient(135deg, #ece8fc, #ddd6fb); color: var(--indigo-700); flex-shrink: 0;
+    transition: background .25s ease, color .25s ease;
   }
   .stat__icon svg { width: 15px; height: 15px; }
   .stat__label-wrap p { margin: 0; }
   .stat__label { font-size: 11.5px; color: var(--ink); font-weight: 700; }
   .stat__sublabel { font-size: 10.5px; color: var(--ink-faint); font-weight: 500; }
-  .stat__value { margin: 0; font-family: var(--font-display); font-size: 25px; font-weight: 800; color: var(--ink); }
-  .stat__value-secondary { font-size: 14px; color: var(--ink-faint); font-weight: 600; margin-left: 3px; }
-  .stat--danger .stat__value { color: var(--red-crit); }
+  .stat__value { margin: 0; font-family: var(--font-display); font-size: clamp(21px, 2.1vw, 32px); font-weight: 800; color: var(--ink); transition: color .25s ease; }
+  .stat__value-secondary { font-size: 13px; color: var(--ink-faint); font-weight: 600; margin-left: 3px; }
+
+  .stat.is-good .stat__value { color: var(--green-ok); }
+  .stat.is-good .stat__icon { background: linear-gradient(135deg, var(--green-ok-soft), #c9ecd9); color: var(--green-ok); }
+  .stat.is-warn .stat__value { color: var(--amber); }
+  .stat.is-warn .stat__icon { background: linear-gradient(135deg, var(--amber-soft), #f9dfa8); color: var(--amber); }
+  .stat.is-bad .stat__value { color: var(--red-crit); }
+  .stat.is-bad .stat__icon { background: linear-gradient(135deg, var(--red-crit-soft), #f6c9c9); color: var(--red-crit); }
 
   /* ===================== Volume do dia ===================== */
   .target-bar {
     background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-md);
-    padding: 16px 20px; box-shadow: var(--shadow-sm); display: flex; align-items: center; gap: 18px; margin-bottom: 14px;
+    padding: clamp(10px, 1vw, 15px) clamp(16px, 1.6vw, 22px); box-shadow: var(--shadow-sm);
+    display: flex; align-items: center; gap: 18px; flex: 0 0 auto;
   }
   @media (max-width: 640px) { .target-bar { flex-direction: column; align-items: stretch; gap: 10px; } }
   .target-bar__label-block { flex: 0 0 auto; min-width: 168px; }
@@ -186,15 +205,16 @@
   .progress-fill.is-complete { background: linear-gradient(90deg, var(--orange-500), var(--orange-400)); }
   .target-bar__status { margin: 6px 0 0; font-size: 11.5px; color: var(--ink-soft); }
 
-  .error-banner { display: flex; gap: 8px; align-items: center; padding: 10px 14px; background: var(--red-crit-soft); color: var(--red-crit); border-radius: var(--radius-sm); font-size: 12.5px; margin-bottom: 14px; font-weight: 600; }
+  .error-banner { display: flex; gap: 8px; align-items: center; padding: 9px 14px; background: var(--red-crit-soft); color: var(--red-crit); border-radius: var(--radius-sm); font-size: 12.5px; font-weight: 600; flex: 0 0 auto; }
 
   /* ===================== Agent panel ===================== */
-  .agent-section { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); padding: 18px 20px; box-shadow: var(--shadow-sm); }
-  .agent-section__head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
+  .agent-section { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); padding: clamp(12px, 1.3vw, 18px) clamp(14px, 1.5vw, 20px); box-shadow: var(--shadow-sm); flex: 1 1 auto; display: flex; flex-direction: column; min-height: 0; }
+  .agent-section__head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; flex: 0 0 auto; }
   .agent-section__head h2 { margin: 0; font-size: 14.5px; font-family: var(--font-display); color: var(--ink); font-weight: 800; }
   .agent-section__hint { margin: 0; font-size: 11.5px; color: var(--ink-faint); font-weight: 500; }
-  .table-wrap { overflow-x: auto; }
+  .table-wrap { overflow-y: auto; flex: 1 1 auto; min-height: 0; }
   .agent-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  .agent-table thead th { position: sticky; top: 0; background: var(--surface); z-index: 1; }
   .agent-table th { text-align: left; padding: 8px 10px; font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .3px; color: var(--ink-faint); border-bottom: 1px solid var(--line); }
   .agent-table td { padding: 10px 10px; border-bottom: 1px solid var(--line); color: var(--ink); }
   .agent-table tr:last-child td { border-bottom: none; }
@@ -203,16 +223,14 @@
   .agent-table a { color: var(--indigo-700); text-decoration: none; font-weight: 700; }
   .agent-table a:hover { text-decoration: underline; }
 
-  .empty-state { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 34px 10px; text-align: center; color: var(--ink-faint); gap: 6px; }
+  .empty-state { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; padding: 18px 10px; text-align: center; color: var(--ink-faint); gap: 6px; }
   .empty-state svg { width: 34px; height: 34px; opacity: .55; margin-bottom: 2px; }
   .empty-state strong { color: var(--ink-soft); font-size: 13px; font-weight: 700; }
   .empty-state span { font-size: 11.5px; }
 
-  .page-footnote { font-size: 11px; color: var(--ink-faint); text-align: right; margin: 14px 2px 0; font-weight: 500; }
-
   /* ===================== Config cards ===================== */
-  .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); padding: 20px 22px; margin-bottom: 14px; box-shadow: var(--shadow-sm); }
-  .card__title { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); padding: 18px 20px; margin-bottom: 12px; box-shadow: var(--shadow-sm); }
+  .card__title { display: flex; align-items: center; gap: 10px; margin-bottom: 15px; }
   .card__icon {
     width: 30px; height: 30px; border-radius: 9px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
     background: linear-gradient(135deg, #ece8fc, #ddd6fb); color: var(--indigo-700);
@@ -253,7 +271,7 @@
   .switch input:checked + .switch__track { background: var(--green-ok); }
   .switch input:checked + .switch__track .switch__thumb { transform: translateX(18px); }
 
-  .actions { display: flex; gap: 10px; margin-top: 4px; }
+  .actions { display: flex; gap: 10px; margin-top: 4px; padding-bottom: 4px; }
   .btn { border: none; border-radius: var(--radius-sm); padding: 11px 18px; font-size: 13.5px; font-weight: 700; cursor: pointer; font-family: var(--font-body); }
   .btn--primary { background: linear-gradient(120deg, var(--indigo-600), var(--violet-800)); color: white; box-shadow: 0 4px 14px rgba(74,47,209,0.28); }
   .btn--primary:hover { filter: brightness(1.06); }
@@ -272,7 +290,7 @@
   <header class="header">
     <div class="header__brand">
       <span class="header__mark">
-        <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+        <svg viewBox="0 0 18 18" fill="none">
           <circle cx="3.5" cy="14.5" r="1.6" fill="#f5a623"/>
           <circle cx="9" cy="9" r="1.9" fill="#ffffff"/>
           <circle cx="14.5" cy="3.5" r="1.6" fill="#f5a623"/>
@@ -285,23 +303,21 @@
         <p class="header__subtitle">Painel de atendimento em tempo real</p>
       </div>
     </div>
-    <div class="header__right">
-      <span class="chip">Vertical: Food</span>
-      <span class="chip" id="chipQueues">Todas as filas</span>
-      <span class="status-pill" id="connStatusPill" data-online="false">
-        <span class="status-dot"></span>
-        <span id="connStatus">verificando…</span>
-      </span>
-    </div>
-  </header>
 
-  <div class="tabbar">
-    <div class="tabs">
-      <button class="tab-btn is-active" data-tab="painel">Painel do dia</button>
-      <button class="tab-btn" data-tab="config">Configurações</button>
+    <div class="header__right">
+      <div class="header__chips">
+        <span class="chip">Vertical: Food</span>
+        <span class="chip" id="chipQueues">Todas as filas</span>
+        <span class="status-pill" id="connStatusPill" data-online="false">
+          <span class="status-dot"></span>
+          <span id="connStatus">verificando…</span>
+        </span>
+      </div>
+      <p class="header__updated" id="updatedAt">–</p>
     </div>
-    <p class="footnote" id="updatedAt">–</p>
-  </div>
+
+    <button type="button" class="icon-btn" id="panelToggleBtn" title="Configurações" aria-label="Abrir configurações"></button>
+  </header>
 
   <!-- ===================== PAINEL ===================== -->
   <section id="panel-painel" class="panel is-active">
@@ -309,9 +325,7 @@
     <div class="grid-top">
       <div class="hero-col">
         <div id="waitingCard" class="waiting-card">
-          <div class="waiting-card__top">
-            <p class="waiting-card__label">Clientes aguardando</p>
-          </div>
+          <p class="waiting-card__label">Clientes aguardando</p>
           <p id="waitingValue" class="waiting-card__value">–</p>
         </div>
 
@@ -323,7 +337,7 @@
       </div>
 
       <div class="stat-grid">
-        <div class="stat">
+        <div class="stat" id="statActive">
           <div class="stat__head">
             <span class="stat__icon">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-1a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4v1"/><circle cx="12" cy="7" r="4"/></svg>
@@ -333,7 +347,7 @@
           <p class="stat__value"><span id="activeCount">–</span><span class="stat__value-secondary">/ <span id="activeCapacity">–</span></span></p>
         </div>
 
-        <div class="stat">
+        <div class="stat" id="statEnded">
           <div class="stat__head">
             <span class="stat__icon">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
@@ -343,7 +357,7 @@
           <p class="stat__value"><span id="endedToday">–</span><span class="stat__value-secondary">/ <span id="endedYesterday">–</span></span></p>
         </div>
 
-        <div class="stat stat--danger">
+        <div class="stat" id="statLosses">
           <div class="stat__head">
             <span class="stat__icon">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 18 13.5 8.5 8.5 13.5 1 6"/><polyline points="17 18 23 18 23 12"/></svg>
@@ -353,7 +367,7 @@
           <p class="stat__value"><span id="lossesCount">–</span><span class="stat__value-secondary">(<span id="lossesPct">–</span>%)</span></p>
         </div>
 
-        <div class="stat">
+        <div class="stat" id="statTme">
           <div class="stat__head">
             <span class="stat__icon">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
@@ -363,7 +377,7 @@
           <p class="stat__value" id="tmeValue">–</p>
         </div>
 
-        <div class="stat">
+        <div class="stat" id="statTma">
           <div class="stat__head">
             <span class="stat__icon">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20a8 8 0 1 0-8-8"/><path d="M12 12l4-2"/><path d="M4 20l3.5-3.5"/></svg>
@@ -373,7 +387,7 @@
           <p class="stat__value" id="tmaValue">–</p>
         </div>
 
-        <div class="stat">
+        <div class="stat" id="statServiceLevel">
           <div class="stat__head">
             <span class="stat__icon">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V10"/><path d="M18 20V4"/><path d="M6 20v-4"/></svg>
@@ -419,6 +433,10 @@
 
   <!-- ===================== CONFIG ===================== -->
   <section id="panel-config" class="panel">
+    <div class="config-head">
+      <h2>Configurações</h2>
+      <button type="button" class="link-btn" id="backToPanelBtn">← Voltar ao painel</button>
+    </div>
     <form id="settingsForm">
 
       <div class="card">
@@ -442,6 +460,25 @@
           </div>
           <p class="field__hint">Vazio = monitora todas as filas de Food. Vale para a fila de espera e para o filtro de analistas.</p>
           <div id="queueList" class="queue-list"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card__title">
+          <span class="card__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V10"/><path d="M18 20V4"/><path d="M6 20v-4"/></svg></span>
+          <h2>Metas de indicadores</h2>
+        </div>
+        <div class="field-grid">
+          <div class="field">
+            <label>Nível de serviço — bom a partir de (%)</label>
+            <p class="field__hint">Igual ou acima fica verde. Abaixo fica vermelho.</p>
+            <input type="number" id="serviceLevelGoodThreshold" min="1" max="100" step="1" required />
+          </div>
+          <div class="field">
+            <label>Perdas — vira atenção a partir de (qtde)</label>
+            <p class="field__hint">Zero fica verde. A partir deste valor fica amarelo.</p>
+            <input type="number" id="lossesWarnThreshold" min="1" step="1" required />
+          </div>
         </div>
       </div>
 
@@ -527,6 +564,8 @@ const DEFAULT_SETTINGS = {
   agentTmaFirstAlertMinutes: 60,
   agentTmaSecondAlertMinutes: 120,
   soundEnabled: true,
+  serviceLevelGoodThreshold: 85,
+  lossesWarnThreshold: 1,
 };
 
 const LS_KEY = "orionWebSettings";
@@ -552,9 +591,22 @@ function classifyAgentTma(seconds, settings) {
   if (seconds >= t1) return "warning";
   return "ok";
 }
+function classifyServiceLevel(value, settings) {
+  if (value == null || Number.isNaN(value)) return null;
+  return value >= settings.serviceLevelGoodThreshold ? "good" : "bad";
+}
+function classifyLosses(count, settings) {
+  if (count == null || Number.isNaN(count)) return null;
+  return count < settings.lossesWarnThreshold ? "good" : "warn";
+}
 function getActiveSkills(settings) {
   return Array.isArray(settings.selectedQueues) && settings.selectedQueues.length > 0
     ? settings.selectedQueues : DEFAULT_QUEUE_SKILLS;
+}
+function setStatLevel(el, level) {
+  if (!el) return;
+  el.classList.remove("is-good", "is-warn", "is-bad");
+  if (level) el.classList.add(`is-${level}`);
 }
 
 // ===================== Mood card (icon/title/message por nível) =====================
@@ -580,15 +632,27 @@ function applyMood(level) {
   document.getElementById("moodMessage").textContent = state.message;
 }
 
-// ===================== Tabs =====================
-document.querySelectorAll(".tab-btn").forEach((btn) => {
-  btn.addEventListener("click", () => {
-    document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("is-active"));
-    document.querySelectorAll(".panel").forEach((p) => p.classList.remove("is-active"));
-    btn.classList.add("is-active");
-    document.getElementById(`panel-${btn.dataset.tab}`).classList.add("is-active");
-  });
+// ===================== Painel <-> Configurações =====================
+const GEAR_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>';
+const BACK_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>';
+
+const panelToggleBtn = document.getElementById("panelToggleBtn");
+panelToggleBtn.innerHTML = GEAR_ICON;
+
+function setPanel(name) {
+  document.getElementById("panel-painel").classList.toggle("is-active", name === "painel");
+  document.getElementById("panel-config").classList.toggle("is-active", name === "config");
+  panelToggleBtn.innerHTML = name === "painel" ? GEAR_ICON : BACK_ICON;
+  const label = name === "painel" ? "Configurações" : "Voltar ao painel";
+  panelToggleBtn.title = label;
+  panelToggleBtn.setAttribute("aria-label", label);
+  panelToggleBtn.dataset.current = name;
+}
+panelToggleBtn.addEventListener("click", () => {
+  setPanel(panelToggleBtn.dataset.current === "config" ? "painel" : "config");
 });
+document.getElementById("backToPanelBtn").addEventListener("click", () => setPanel("painel"));
+setPanel("painel");
 
 // ===================== Config form =====================
 const form = document.getElementById("settingsForm");
@@ -601,6 +665,8 @@ const f = {
   agentTmaFirstAlertMinutes: document.getElementById("agentTmaFirstAlertMinutes"),
   agentTmaSecondAlertMinutes: document.getElementById("agentTmaSecondAlertMinutes"),
   soundEnabled: document.getElementById("soundEnabled"),
+  serviceLevelGoodThreshold: document.getElementById("serviceLevelGoodThreshold"),
+  lossesWarnThreshold: document.getElementById("lossesWarnThreshold"),
 };
 const queueListEl = document.getElementById("queueList");
 const savedMsg = document.getElementById("savedMsg");
@@ -637,6 +703,8 @@ function fillForm(s) {
   f.agentTmaFirstAlertMinutes.value = s.agentTmaFirstAlertMinutes;
   f.agentTmaSecondAlertMinutes.value = s.agentTmaSecondAlertMinutes;
   f.soundEnabled.checked = s.soundEnabled;
+  f.serviceLevelGoodThreshold.value = s.serviceLevelGoodThreshold;
+  f.lossesWarnThreshold.value = s.lossesWarnThreshold;
   buildQueueChecklist(s.selectedQueues);
   updateQueueChip(s);
 }
@@ -654,6 +722,8 @@ form.addEventListener("submit", (e) => {
     agentTmaFirstAlertMinutes: Math.max(1, parseInt(f.agentTmaFirstAlertMinutes.value, 10) || DEFAULT_SETTINGS.agentTmaFirstAlertMinutes),
     agentTmaSecondAlertMinutes: Math.max(1, parseInt(f.agentTmaSecondAlertMinutes.value, 10) || DEFAULT_SETTINGS.agentTmaSecondAlertMinutes),
     soundEnabled: f.soundEnabled.checked,
+    serviceLevelGoodThreshold: Math.min(100, Math.max(1, parseInt(f.serviceLevelGoodThreshold.value, 10) || DEFAULT_SETTINGS.serviceLevelGoodThreshold)),
+    lossesWarnThreshold: Math.max(1, parseInt(f.lossesWarnThreshold.value, 10) || DEFAULT_SETTINGS.lossesWarnThreshold),
   };
   saveSettingsToStorage(currentSettings);
   updateQueueChip(currentSettings);
@@ -733,6 +803,9 @@ async function refreshPanel() {
     document.getElementById("tmeValue").textContent = formatSeconds(board.tme);
     document.getElementById("tmaValue").textContent = formatSeconds(board.tma);
 
+    setStatLevel(document.getElementById("statServiceLevel"), classifyServiceLevel(board.serviceLevel, settings));
+    setStatLevel(document.getElementById("statLosses"), classifyLosses(board.lossesCount, settings));
+
     const ended = board.endedToday ?? 0;
     const target = settings.dailyTarget;
     document.getElementById("endedTodayBig").textContent = ended;
@@ -751,6 +824,8 @@ async function refreshPanel() {
     connStatus.textContent = "sem conexão";
     connStatusPill.dataset.online = "false";
     applyMood("offline");
+    setStatLevel(document.getElementById("statServiceLevel"), null);
+    setStatLevel(document.getElementById("statLosses"), null);
     errorBanner.style.display = "flex";
     errorBanner.textContent = `Falha ao buscar dados do Wallboard via proxy (${err.message}).`;
   }
